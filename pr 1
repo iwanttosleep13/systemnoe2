@@ -2,55 +2,39 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 
-public class poisk {
-    public static void main(String[] args) throws FileNotFoundException {
+public class Main {
+    static final int COUNT = 1000;
+    static final int DIVISOR = 14;
 
-        final int COUNT = 1000;
-        final int DIVISOR = 14;
-
-        Scanner scanner = new Scanner(
-                new File("C:\\Users\\Пользователь\\Downloads\\Посл поиск.txt")
-        );
-
-        int bestProduct = -1;
-        int maxNumber = -1;
-        int secondMax = -1;
-
-        for (int index = 0; index < COUNT; index++) {
-
-            int number = scanner.nextInt();
-
-            if (number % DIVISOR == 0) {
-                if (secondMax != -1) {
-                    int product = number * secondMax;
-
-                    if (product > bestProduct) {
-                        bestProduct = product;
+    public static void main(String[] args) {
+        String file = args.length > 0 ? args[0] : "numbers.txt";
+        // по одному максимуму для каждого остатка
+        int[] best = new int[DIVISOR];
+        for (int i = 0; i < best.length; i++) best[i] = -1;
+        int answer = -1;
+        try (Scanner sc = new Scanner(new File(file))) {
+            for (int i = 0; i < COUNT; i++) {
+                if (!sc.hasNextInt()) {
+                    System.out.println("в файле меньше 1000 чисел");
+                    return;
+                }
+                int x = sc.nextInt();
+                if (x < 0 || x > 10000) {
+                    System.out.println("число не входит в диапазон 0..10000");
+                    return;
+                }
+                for (int r = 0; r < DIVISOR; r++) {
+                    if (best[r] >= 0 && (r * (x % DIVISOR)) % DIVISOR == 0) {
+                        answer = Math.max(answer, best[r] * x);
                     }
                 }
+                // обновляем максимум после проверки, чтобы не брать одно число дважды
+                int r = x % DIVISOR;
+                if (x > best[r]) best[r] = x;
             }
-
-            if (number % 7 == 0) {
-                if (maxNumber != -1) {
-                    int product = number * maxNumber;
-
-                    if (product % DIVISOR == 0 &&
-                            product > bestProduct) {
-                        bestProduct = product;
-                    }
-                }
-            }
-
-            if (number > maxNumber) {
-                secondMax = maxNumber;
-                maxNumber = number;
-            } else if (number > secondMax) {
-                secondMax = number;
-            }
+            System.out.println("результат: " + answer);
+        } catch (FileNotFoundException e) {
+            System.out.println("файл не найден");
         }
-
-        scanner.close();
-
-        System.out.println("Результат: " + bestProduct);
     }
 }
